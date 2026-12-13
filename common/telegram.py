@@ -20,9 +20,10 @@ class Telegram:
                 self.enabled = False
 
     def send_message(self, message: str, chat_id: str = None, parse_in_markdown: bool = False):
+        """Returns True on success, False on failure, None if disabled."""
         if not self.enabled:
             logger.info("Telegram is disabled. Skipping message.")
-            return
+            return None
 
         chat_id = chat_id or self.chat_id
         url = f"https://api.telegram.org/bot{self.bot_token}/sendMessage"
@@ -35,7 +36,9 @@ class Telegram:
             response = requests.get(url, params=params, timeout=10)
             if response.status_code != 200:
                 logger.error(f"Telegram message failed: {response.status_code} - {response.text}")
-            else:
-                logger.success("Telegram message sent successfully.")
+                return False
+            logger.success("Telegram message sent successfully.")
+            return True
         except Exception as e:
             logger.exception(f"Telegram send_message error: {e}")
+            return False

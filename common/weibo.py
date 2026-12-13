@@ -21,9 +21,10 @@ class Weibo:
                 self.enabled = False
 
     def post_weibo(self, message: str):
+        """Returns True on success, False on failure, None if disabled."""
         if not self.enabled:
             logger.info("Weibo is disabled. Skipping post.")
-            return
+            return None
 
         url = "https://api.weibo.com/2/statuses/share.json"
         params = {"access_token": self.access_token, "status": str(message) + " " + self.redirect_uri, "rip": self.rip}
@@ -32,7 +33,9 @@ class Weibo:
             response = requests.post(url, data=params, timeout=10)
             if response.status_code != 200:
                 logger.error(f"Weibo post failed: {response.status_code} - {response.text}")
-            else:
-                logger.success("Weibo post sent successfully.")
+                return False
+            logger.success("Weibo post sent successfully.")
+            return True
         except Exception as e:
             logger.exception(f"Weibo post_weibo error: {e}")
+            return False
